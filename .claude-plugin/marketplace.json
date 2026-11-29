@@ -1,0 +1,5 @@
+{
+  "name": "spider-terminal-local",
+  "owner": { "name": "spider-terminal-local" },
+  "plugins": [{ "name": "spider-terminal", "source": "./" }]
+}
