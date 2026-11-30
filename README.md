@@ -65,6 +65,8 @@ This repository is private: it installs only on a computer that can read it on G
 - `/spider-terminal off` clears it for the session.
 - `/spider-terminal status` says what it is doing, which helps if the picture does not show.
 - `/spider-terminal bg <name>` picks a background: `spider`, `aurora`, `stars`, `synthwave` or `black`. Alone, it lists them.
+- `/spider-terminal panels` hides both side panels, or brings both back. `panels on` and `panels off` set them;
+  `left` and `right` flip one side each. The choice stays between sessions.
 
 ## License
 

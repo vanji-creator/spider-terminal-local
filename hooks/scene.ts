@@ -146,8 +146,10 @@ const COLUMN_HEIGHT = DIALS_HEIGHT
 /**
  * `showLeft`: whether to draw the left side. The app draws the backdrop under the whole window even while another
  * tab is open beside the chat, so the size rules cannot see that tab; the caller decides from the chat's width.
+ * `showRight`: whether to draw the right side (the activity terminal). Both sides can be turned off with
+ * `/spider-terminal panels`, which leaves only the background.
  */
-export function sceneSvg(figures: Figures, showLeft = true, background: Background = 'spider'): string {
+export function sceneSvg(figures: Figures, showLeft = true, background: Background = 'spider', showRight = true): string {
   const kit = new Kit()
   const column = dials(kit, figures)
   const viewWidth = WINDOW_WIDTH + 2 * SIDE
@@ -167,9 +169,11 @@ export function sceneSvg(figures: Figures, showLeft = true, background: Backgrou
       : '') +
     // Right: only the activity terminal, drawn from the top right corner so shrinking keeps it pinned there.
     // Its box is 80% of the window's height, which ends above the app's prompt box.
-    `<svg class="side-right" x="100%" y="${TOP_PX}" width="1" height="80%" overflow="visible"><g class="shrink">` +
-    terminalWindow(figures.log, figures.isWorking, -(TERMINAL_WIDTH + EDGE_PX), 0) +
-    `</g></svg>`
+    (showRight
+      ? `<svg class="side-right" x="100%" y="${TOP_PX}" width="1" height="80%" overflow="visible"><g class="shrink">` +
+        terminalWindow(figures.log, figures.isWorking, -(TERMINAL_WIDTH + EDGE_PX), 0) +
+        `</g></svg>`
+      : '')
   const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" shape-rendering="crispEdges"><style>${STYLE}${BACKGROUND_STYLE}</style><defs>${kit.defs()}${backgroundDefs(background)}</defs>${body}</svg>`
 
   return picture.length <= LARGEST ? picture : `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" fill="${COLORS.void}"/></svg>`

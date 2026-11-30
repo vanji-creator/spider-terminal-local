@@ -192,6 +192,16 @@ test('the left side is left out when the caller says the chat is narrow (a tab i
   expect(sceneSvg(full, false).includes('class="side-right"')).toBe(true)
 })
 
+test('both side panels can be turned off, leaving only the background', () => {
+  const none = sceneSvg(full, false, 'black', false)
+  expect(none.includes('class="side-left"')).toBe(false)
+  expect(none.includes('class="side-right"')).toBe(false)
+  expect(problemsOf(none)).toEqual([])
+  const rightOff = sceneSvg(full, true, 'spider', false)
+  expect(rightOff.includes('class="side-left"')).toBe(true)
+  expect(rightOff.includes('class="side-right"')).toBe(false)
+})
+
 test('the side parts hide when the window is narrow, so they never run under the chat', () => {
   const svg = sceneSvg(full)
   expect(svg.includes('.side-left,.side-right{display:none}')).toBe(true)

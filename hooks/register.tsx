@@ -55,7 +55,7 @@ const LOOK: ThemeSetArgs = {
 // The backdrop hook must answer at once (a late answer is shown as a still picture), so it draws from this
 // snapshot and never reads anything itself.
 let latest: Figures = NO_FIGURES
-let built: { from: Figures; at: number; showLeft: boolean; background: Background; source: string } | undefined
+let built: { from: Figures; at: number; showLeft: boolean; showRight: boolean; background: Background; source: string } | undefined
 
 /**
  * The chat area's width in text columns, below which the left side is left out. Measured in the app: 98 columns
@@ -65,9 +65,17 @@ const LEFT_MIN_COLUMNS = 85
 
 /** The background the person chose with `/spider-terminal bg <name>`; read from the store at the start. */
 let background: Background = 'spider'
+/** Which side panels the person wants, from `/spider-terminal panels|left|right`; kept in the store like the background. */
+type Panels = { left: boolean; right: boolean }
+let panels: Panels = { left: true, right: true }
+const isPanels = (value: unknown): value is Panels =>
+  typeof value === 'object' && value !== null && typeof (value as Panels).left === 'boolean' && typeof (value as Panels).right === 'boolean'
+const panelsText = (p: Panels): string => `left ${p.left ? 'on' : 'off'}, right ${p.right ? 'on' : 'off'}`
 let lastKey = ''
 
-function backdropSource(showLeft: boolean): string {
+function backdropSource(fits: boolean): string {
+  const showLeft = fits && panels.left
+  const showRight = panels.right
   let wall = latest.at
   try {
     wall = Date.now()
@@ -76,10 +84,10 @@ function backdropSource(showLeft: boolean): string {
   }
   // The clock and the turn timer are CSS that count on from the moment the picture starts. When the app shows the
   // picture again later, it starts again from that old moment, so rebuild it whenever it is over 20 seconds old.
-  if (built?.from !== latest || built.showLeft !== showLeft || built.background !== background || Math.abs(wall - built.at) > 20_000) {
+  if (built?.from !== latest || built.showLeft !== showLeft || built.showRight !== showRight || built.background !== background || Math.abs(wall - built.at) > 20_000) {
     const lag = Math.max(0, wall - latest.at)
     const fresh: Figures = { ...latest, at: wall, turnSeconds: latest.isWorking ? latest.turnSeconds + lag / 1000 : latest.turnSeconds }
-    built = { from: latest, at: wall, showLeft, background, source: sceneSvg(fresh, showLeft, background) }
+    built = { from: latest, at: wall, showLeft, showRight, background, source: sceneSvg(fresh, showLeft, background, showRight) }
   }
 
   return built.source
@@ -167,11 +175,15 @@ export const register: Register = on => {
     const result = await next(e)
     await $.command.register({
       name: COMMAND,
-      description: `Spider terminal theme: alone it turns the theme on; "off" clears it; "status" says what it is doing; "bg <name>" picks a background (${BACKGROUNDS.join(', ')}).`,
+      description: `Spider terminal theme: alone it turns the theme on; "off" clears it; "status" says what it is doing; "bg <name>" picks a background (${BACKGROUNDS.join(', ')}); "panels" shows or hides both side panels, "left" and "right" one each.`,
     })
     const saved = await $.store.get('background').catch(() => undefined)
     if (isBackground(saved)) {
       background = saved
+    }
+    const savedPanels = await $.store.get('panels').catch(() => undefined)
+    if (isPanels(savedPanels)) {
+      panels = savedPanels
     }
     // The theme first: whatever goes wrong with the figures must not keep it from being set. Not drawn yet is
     // normal here: the window attaches later, and session.attach sets the theme again.
@@ -269,6 +281,20 @@ export const register: Register = on => {
 
       return { text: `Background is now ${name}. It stays this way in new sessions too.` }
     }
+    if (word === 'panels' || word.startsWith('panels ') || word === 'left' || word === 'right') {
+      const [what, how] = word.split(/\s+/)
+      if (what === 'panels') {
+        // Alone it flips both together: if either side is showing, both go; if neither is, both come back.
+        const visible = how === 'on' ? true : how === 'off' ? false : !(panels.left || panels.right)
+        panels = { left: visible, right: visible }
+      } else {
+        panels = { ...panels, [what]: !panels[what as keyof Panels] }
+      }
+      await $.store.set('panels', panels)
+      $.ui.invalidate('ui.render')
+
+      return { text: `Side panels: ${panelsText(panels)}. It stays this way in new sessions too.` }
+    }
     const shown = await show($)
     if (word !== 'status') {
       return { text: shown }
@@ -280,6 +306,7 @@ export const register: Register = on => {
         `figures: ${figuresProblem ?? 'ok'}`,
         `activity log: ${latest.log.length} steps written down`,
         `background: ${background}`,
+        `panels: ${panelsText(panels)}`,
         `last drawn: ${latest.at === 0 ? 'never' : `${clockText(latest.at)} IST`}`,
         `backdrop sizes seen: ${seenSizes.length === 0 ? 'none yet' : seenSizes.join('  ->  ')}`,
       ].join('\n'),
