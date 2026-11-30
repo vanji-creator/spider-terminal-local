@@ -1,6 +1,6 @@
 {
   "name": "spider-terminal",
-  "version": "1.0.0-local",
+  "version": "1.1.0-local",
   "description": "Local copy of Spider Terminal (MIT, by kunal202426) with the git window removed: it runs no commands.",
   "types": "./types/index.d.ts",
   "author": {

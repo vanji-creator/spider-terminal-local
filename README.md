@@ -9,7 +9,7 @@ A dark pixel theme for the Claude desktop app. This is a changed copy of
 
 - A web in the top left corner, with a pixel spider that drops lower and bobs faster while Claude works.
 - Four dials: **CTX** (how full the context is, with tokens used), **TURN** (time of the running or last turn),
-  **COST** (the same number `/cost` shows, an API price estimate) and **TIME** (India Standard Time).
+  **CMDS** (how many commands Claude ran this session, and how many failed) and **TIME** (India Standard Time).
 - A **usage** card: how much of the 5 hour and 7 day limits is used, when each resets, and whether the prompt
   cache is still warm.
 
@@ -21,6 +21,13 @@ A dark pixel theme for the Claude desktop app. This is a changed copy of
 The side panels shrink on smaller windows and hide when the window is too narrow, so they stay off the chat.
 The left side also hides while a tab (Changes, Files, Terminal...) is open beside the chat.
 
+**Backgrounds**, picked with `/spider-terminal bg <name>` and remembered between sessions:
+
+- `spider`: a dot grid, two soft glows that breathe, and a faint line that sweeps down.
+- `aurora`: slow drifting curtains of violet, blue and teal light.
+- `stars`: a twinkling starfield with a faint nebula and a slow shooting star.
+- `synthwave`: a striped retro sun on the horizon and a neon grid floor that rolls toward you.
+
 ## What changed from the original
 
 - **No git access.** The original ran read-only `git` commands to show a git window. That code is deleted. This
@@ -28,7 +35,8 @@ The left side also hides while a tab (Changes, Files, Terminal...) is open besid
 - The made-up scrolling terminal is replaced by the real activity log.
 - The clock shows India Standard Time (UTC + 5:30). To change it, edit `TZ_OFFSET_MIN` and `TZ_LABEL` in
   `hooks/figures.ts`.
-- The cost is a still number; the context dial is easier to read; new background glows and animations.
+- The COST dial is replaced by CMDS; the context dial is easier to read; four backgrounds to choose from.
+- The only thing it writes is its own small settings file (the background you picked) in Claude's config folder.
 
 ## Install
 
@@ -55,6 +63,7 @@ This repository is private: it installs only on a computer that can read it on G
 - `/spider-terminal` turns the theme on again.
 - `/spider-terminal off` clears it for the session.
 - `/spider-terminal status` says what it is doing, which helps if the picture does not show.
+- `/spider-terminal bg <name>` picks a background: `spider`, `aurora`, `stars` or `synthwave`. Alone, it lists them.
 
 ## License
 

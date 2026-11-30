@@ -135,24 +135,20 @@ function turn(x: number, y: number, kit: Kit, figures: Figures): string {
   )
 }
 
-/** The session's cost: each digit is a strip of 0 to 9 that rolls from the digit it showed to the digit it shows. */
-function cost(x: number, y: number, kit: Kit, figures: Figures): string {
-  if (figures.usd === null) {
-    return dial(x, y, 'COST', kit, kit.text('N/A', 82, 62, 4, COLORS.dim, 'middle'))
-  }
-  // The exact figure Claude Code's /cost shows, drawn still (no rolling digits).
-  const text = `$${figures.usd.toFixed(2)}`
-  const scale = text.length > 6 ? 3 : 4
+/** Commands: how many Claude ran this session, and how many of them failed. */
+function commands(x: number, y: number, kit: Kit, figures: Figures): string {
+  const runs = figures.log.filter(one => one.kind === 'bash')
+  const failed = runs.filter(one => one.state === 'failed').length
+  const running = runs.filter(one => one.state === 'running').length
+  const count = String(runs.length)
+  const note =
+    running > 0
+      ? kit.text(`${running} RUNNING`, 82, 100, 2, COLORS.amber, 'middle')
+      : failed > 0
+        ? kit.text(`${failed} FAILED`, 82, 100, 2, COLORS.red, 'middle')
+        : kit.text(runs.length === 0 ? 'NONE YET' : 'ALL OK', 82, 100, 2, runs.length === 0 ? COLORS.dim : COLORS.green, 'middle')
 
-  return dial(
-    x,
-    y,
-    'COST',
-    kit,
-    kit.text(text, 82, 46, scale, COLORS.ink, 'middle') +
-      kit.text('SEE /COST', 82, 100, 2, COLORS.dim, 'middle') +
-      kit.text('API ESTIMATE', 82, 122, 2, COLORS.faint, 'middle'),
-  )
+  return dial(x, y, 'CMDS', kit, kit.text(count, 82, 46, count.length > 3 ? 4 : 5, COLORS.ink, 'middle') + note + kit.text('THIS SESSION', 82, 122, 2, COLORS.faint, 'middle'))
 }
 
 const HOURS = ['12', ' 1', ' 2', ' 3', ' 4', ' 5', ' 6', ' 7', ' 8', ' 9', '10', '11']
@@ -195,7 +191,7 @@ export function dials(kit: Kit, figures: Figures): string {
   return (
     context(0, 0, kit, figures) +
     turn(DIAL_WIDTH + gap, 0, kit, figures) +
-    cost(0, DIAL_HEIGHT + gap, kit, figures) +
+    commands(0, DIAL_HEIGHT + gap, kit, figures) +
     clock(DIAL_WIDTH + gap, DIAL_HEIGHT + gap, kit, figures)
   )
 }

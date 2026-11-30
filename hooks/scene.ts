@@ -5,7 +5,8 @@
 // a picture that breaks its strict check, so see scene.test.ts), and a redraw restarts every animation, which
 // the app shows as a flash: the figures that keep time are reels that carry on by themselves.
 
-import { TERMINAL_WIDTH, ambient, ambientDefs, terminalWindow, usageCard } from './ambient'
+import { TERMINAL_WIDTH, terminalWindow, usageCard } from './ambient'
+import { BACKGROUND_STYLE, type Background, backgroundBody, backgroundDefs } from './backgrounds'
 import { COLORS } from './palette'
 import { dials } from './dials'
 import { type Figures } from './figures'
@@ -117,7 +118,8 @@ function web(): string {
 /** The spider hangs from the top of the window on a thread. It sinks lower and bobs faster while Claude works. */
 function spider(isWorking: boolean): string {
   const x = WINDOW_WIDTH - 66
-  const style = isWorking ? '--span:1.6s;--drop:46px' : '--span:5s;--drop:22px'
+  // A short drop: the dials sit right under the spider, so it must not swing down onto them.
+  const style = isWorking ? '--span:1.6s;--drop:14px' : '--span:5s;--drop:8px'
 
   return (
     `<g class="bob" style="${style}">` +
@@ -136,6 +138,8 @@ const EDGE_PX = 2
 /** The left side sits closer to the window edge, to leave the middle to the chat. */
 const LEFT_EDGE_PX = 0
 const TOP_PX = 56
+/** The left side starts lower, so its dials sit nearer the middle of the window's height. */
+const LEFT_TOP_PX = 150
 
 const COLUMN_HEIGHT = DIALS_HEIGHT
 
@@ -143,23 +147,22 @@ const COLUMN_HEIGHT = DIALS_HEIGHT
  * `showLeft`: whether to draw the left side. The app draws the backdrop under the whole window even while another
  * tab is open beside the chat, so the size rules cannot see that tab; the caller decides from the chat's width.
  */
-export function sceneSvg(figures: Figures, showLeft = true): string {
+export function sceneSvg(figures: Figures, showLeft = true, background: Background = 'spider'): string {
   const kit = new Kit()
   const column = dials(kit, figures)
   const viewWidth = WINDOW_WIDTH + 2 * SIDE
   const viewHeight = COLUMN_HEIGHT + SPIDER_ROOM + SIDE
   const columnPx = Math.round((COLUMN_PX * viewHeight) / viewWidth)
   const body =
-    `<rect width="100%" height="100%" fill="${COLORS.void}"/>` +
-    ambient() +
+    `<g shape-rendering="auto">${backgroundBody(background)}</g>` +
     // Left: the web in the top left corner (the right corner's web, mirrored), the spider over the four dials,
     // and the usage card under them. Shrinking keeps it pinned to the top left corner.
     (showLeft
       ? `<g class="side-left"><g class="shrink">` +
         `<g transform="scale(-1 1)">${web()}</g>` +
-    `<svg x="${LEFT_EDGE_PX}" y="${TOP_PX}" width="${COLUMN_PX}" height="${columnPx}" viewBox="${-SIDE} ${-SPIDER_ROOM} ${viewWidth} ${viewHeight}" overflow="visible">${spider(figures.isWorking)}${column}</svg>` +
+    `<svg x="${LEFT_EDGE_PX}" y="${LEFT_TOP_PX}" width="${COLUMN_PX}" height="${columnPx}" viewBox="${-SIDE} ${-SPIDER_ROOM} ${viewWidth} ${viewHeight}" overflow="visible">${spider(figures.isWorking)}${column}</svg>` +
     // The card lines up with the dials' own edges (the column's box has a margin of SIDE around them).
-    usageCard(figures, WARM_MS, LEFT_EDGE_PX + (COLUMN_PX * SIDE) / viewWidth, TOP_PX + columnPx + 4, (COLUMN_PX * WINDOW_WIDTH) / viewWidth) +
+    usageCard(figures, WARM_MS, LEFT_EDGE_PX + (COLUMN_PX * SIDE) / viewWidth, LEFT_TOP_PX + columnPx + 4, (COLUMN_PX * WINDOW_WIDTH) / viewWidth) +
         `</g></g>`
       : '') +
     // Right: only the activity terminal, drawn from the top right corner so shrinking keeps it pinned there.
@@ -167,7 +170,7 @@ export function sceneSvg(figures: Figures, showLeft = true): string {
     `<svg class="side-right" x="100%" y="${TOP_PX}" width="1" height="80%" overflow="visible"><g class="shrink">` +
     terminalWindow(figures.log, figures.isWorking, -(TERMINAL_WIDTH + EDGE_PX), 0) +
     `</g></svg>`
-  const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" shape-rendering="crispEdges"><style>${STYLE}</style><defs>${kit.defs()}${ambientDefs()}</defs>${body}</svg>`
+  const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" shape-rendering="crispEdges"><style>${STYLE}${BACKGROUND_STYLE}</style><defs>${kit.defs()}${backgroundDefs(background)}</defs>${body}</svg>`
 
   return picture.length <= LARGEST ? picture : `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" fill="${COLORS.void}"/></svg>`
 }

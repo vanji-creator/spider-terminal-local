@@ -2,6 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { type Figures, NO_FIGURES } from './figures'
 import { sceneSvg } from './scene'
+import { BACKGROUNDS } from './backgrounds'
 import type { LogEntry } from '../types'
 
 /**
@@ -234,8 +235,8 @@ test('the terminal text is the same every time the picture is drawn', () => {
 })
 
 test('the spider drops further and faster while Claude works', () => {
-  expect(sceneSvg(full).includes('--span:5s;--drop:22px')).toBe(true)
-  expect(sceneSvg({ ...full, isWorking: true }).includes('--span:1.6s;--drop:46px')).toBe(true)
+  expect(sceneSvg(full).includes('--span:5s;--drop:8px')).toBe(true)
+  expect(sceneSvg({ ...full, isWorking: true }).includes('--span:1.6s;--drop:14px')).toBe(true)
 })
 
 test('the cache shows WARM until it expires, then COLD, with the time it turns', () => {
@@ -250,4 +251,20 @@ test('a branch name with reserved characters cannot break the picture', () => {
   const svg = sceneSvg({ ...full, git: { ...full.git!, branch: 'a<b>&c' } })
   expect(problemsOf(svg)).toEqual([])
   expect(svg.includes('a&lt;b&gt;&amp;c')).toBe(false) // git window removed
+})
+
+for (const background of BACKGROUNDS) {
+  test(`the ${background} background follows the app's rules and stays small`, () => {
+    for (const showLeft of [true, false]) {
+      const svg = sceneSvg({ ...full, log: [...SHORT_LOG, ...NASTY_LOG] }, showLeft, background)
+      expect(problemsOf(svg)).toEqual([])
+      expect(svg.length).toBeLessThan(110_000)
+    }
+  })
+}
+
+test('the CMDS dial takes the place of COST', () => {
+  const svg = sceneSvg({ ...full, log: SHORT_LOG })
+  // Pixel letters are drawn as shapes, so look for the dial's glyph uses rather than words.
+  expect(svg.includes('href="#g36"')).toBe(false) // the pixel $ glyph is no longer drawn
 })

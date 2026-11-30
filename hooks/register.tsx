@@ -10,6 +10,7 @@ import { describeCall, outputPreview } from './activity'
 import { type Figures, NO_FIGURES, signature } from './figures'
 import { makeColors } from './make-colors.js'
 import { sceneSvg } from './scene'
+import { BACKGROUNDS, type Background, isBackground } from './backgrounds'
 import { clockText } from './ambient'
 
 const COMMAND = 'spider-terminal'
@@ -54,13 +55,16 @@ const LOOK: ThemeSetArgs = {
 // The backdrop hook must answer at once (a late answer is shown as a still picture), so it draws from this
 // snapshot and never reads anything itself.
 let latest: Figures = NO_FIGURES
-let built: { from: Figures; at: number; showLeft: boolean; source: string } | undefined
+let built: { from: Figures; at: number; showLeft: boolean; background: Background; source: string } | undefined
 
 /**
  * The chat area's width in text columns, below which the left side is left out. Measured in the app: 98 columns
  * with only the chat, 66 with a tab (Changes, Files, Terminal...) open beside it.
  */
 const LEFT_MIN_COLUMNS = 85
+
+/** The background the person chose with `/spider-terminal bg <name>`; read from the store at the start. */
+let background: Background = 'spider'
 let lastKey = ''
 
 function backdropSource(showLeft: boolean): string {
@@ -72,10 +76,10 @@ function backdropSource(showLeft: boolean): string {
   }
   // The clock and the turn timer are CSS that count on from the moment the picture starts. When the app shows the
   // picture again later, it starts again from that old moment, so rebuild it whenever it is over 20 seconds old.
-  if (built?.from !== latest || built.showLeft !== showLeft || Math.abs(wall - built.at) > 20_000) {
+  if (built?.from !== latest || built.showLeft !== showLeft || built.background !== background || Math.abs(wall - built.at) > 20_000) {
     const lag = Math.max(0, wall - latest.at)
     const fresh: Figures = { ...latest, at: wall, turnSeconds: latest.isWorking ? latest.turnSeconds + lag / 1000 : latest.turnSeconds }
-    built = { from: latest, at: wall, showLeft, source: sceneSvg(fresh, showLeft) }
+    built = { from: latest, at: wall, showLeft, background, source: sceneSvg(fresh, showLeft, background) }
   }
 
   return built.source
@@ -161,7 +165,14 @@ async function refreshFigures($: EngineInterface, force: boolean): Promise<void>
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
-    await $.command.register({ name: COMMAND, description: 'Spider terminal theme: alone it turns the theme on; "off" clears it; "status" says what it is doing.' })
+    await $.command.register({
+      name: COMMAND,
+      description: `Spider terminal theme: alone it turns the theme on; "off" clears it; "status" says what it is doing; "bg <name>" picks a background (${BACKGROUNDS.join(', ')}).`,
+    })
+    const saved = await $.store.get('background').catch(() => undefined)
+    if (isBackground(saved)) {
+      background = saved
+    }
     // The theme first: whatever goes wrong with the figures must not keep it from being set. Not drawn yet is
     // normal here: the window attaches later, and session.attach sets the theme again.
     await show($).catch(() => undefined)
@@ -247,6 +258,17 @@ export const register: Register = on => {
 
       return { text: `The spider terminal theme is off for this session. /${COMMAND} turns it on again.` }
     }
+    if (word === 'bg' || word.startsWith('bg ')) {
+      const name = word.slice(2).trim()
+      if (!isBackground(name)) {
+        return { text: `Backgrounds: ${BACKGROUNDS.join(', ')}. Now: ${background}. Pick one with /${COMMAND} bg <name>.` }
+      }
+      background = name
+      await $.store.set('background', name)
+      $.ui.invalidate('ui.render')
+
+      return { text: `Background is now ${name}. It stays this way in new sessions too.` }
+    }
     const shown = await show($)
     if (word !== 'status') {
       return { text: shown }
@@ -257,7 +279,7 @@ export const register: Register = on => {
         shown,
         `figures: ${figuresProblem ?? 'ok'}`,
         `activity log: ${latest.log.length} steps written down`,
-        `cost: ${latest.usd === null ? 'not reported by this app' : `$${latest.usd.toFixed(2)}`}`,
+        `background: ${background}`,
         `last drawn: ${latest.at === 0 ? 'never' : `${clockText(latest.at)} IST`}`,
         `backdrop sizes seen: ${seenSizes.length === 0 ? 'none yet' : seenSizes.join('  ->  ')}`,
       ].join('\n'),
