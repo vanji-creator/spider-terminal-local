@@ -5,11 +5,12 @@
 //   aurora     slow drifting curtains of violet, blue and teal light, like northern lights on a night sky
 //   stars      a deep starfield that twinkles, a faint nebula, and now and then one slow shooting star
 //   synthwave  a retro sunset: a striped sun on the horizon and a neon grid floor that rolls toward you
+//   black      plain black, nothing drawn and nothing moving
 
 import { ambient, ambientDefs } from './ambient'
 import { COLORS } from './palette'
 
-export const BACKGROUNDS = ['spider', 'aurora', 'stars', 'synthwave'] as const
+export const BACKGROUNDS = ['spider', 'aurora', 'stars', 'synthwave', 'black'] as const
 export type Background = (typeof BACKGROUNDS)[number]
 
 export function isBackground(name: unknown): name is Background {
@@ -149,6 +150,8 @@ export function backgroundDefs(name: Background): string {
       return ambientDefs() + starsDefs()
     case 'synthwave':
       return ambientDefs() + synthwaveDefs()
+    case 'black':
+      return ''
     default:
       return ambientDefs()
   }
@@ -163,6 +166,8 @@ export function backgroundBody(name: Background): string {
       return stars()
     case 'synthwave':
       return synthwave()
+    case 'black':
+      return `<rect width="100%" height="100%" fill="#000000"/>`
     default:
       return `<rect width="100%" height="100%" fill="${COLORS.void}"/>` + ambient()
   }

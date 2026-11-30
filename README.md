@@ -27,6 +27,7 @@ The left side also hides while a tab (Changes, Files, Terminal...) is open besid
 - `aurora`: slow drifting curtains of violet, blue and teal light.
 - `stars`: a twinkling starfield with a faint nebula and a slow shooting star.
 - `synthwave`: a striped retro sun on the horizon and a neon grid floor that rolls toward you.
+- `black`: plain black, with nothing drawn and nothing moving.
 
 ## What changed from the original
 
@@ -63,7 +64,7 @@ This repository is private: it installs only on a computer that can read it on G
 - `/spider-terminal` turns the theme on again.
 - `/spider-terminal off` clears it for the session.
 - `/spider-terminal status` says what it is doing, which helps if the picture does not show.
-- `/spider-terminal bg <name>` picks a background: `spider`, `aurora`, `stars` or `synthwave`. Alone, it lists them.
+- `/spider-terminal bg <name>` picks a background: `spider`, `aurora`, `stars`, `synthwave` or `black`. Alone, it lists them.
 
 ## License
 
