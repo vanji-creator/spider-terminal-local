@@ -1,0 +1,7 @@
+{
+  "name": "work-tracker",
+  "version": "0.1.0",
+  "description": "Two side panels: what Claude is running on your computer, and your one-by-one plan (Now, Next, Done) that Claude keeps up to date.",
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}

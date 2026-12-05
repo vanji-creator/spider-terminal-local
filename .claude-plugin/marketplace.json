@@ -1,5 +1,8 @@
 {
   "name": "spider-terminal-local",
   "owner": { "name": "spider-terminal-local" },
-  "plugins": [{ "name": "spider-terminal", "source": "./" }]
+  "plugins": [
+    { "name": "spider-terminal", "source": "./" },
+    { "name": "work-tracker", "source": "./plugins/work-tracker" }
+  ]
 }

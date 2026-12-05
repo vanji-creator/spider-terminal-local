@@ -68,6 +68,11 @@ This repository is private: it installs only on a computer that can read it on G
 - `/spider-terminal panels` hides both side panels, or brings both back. `panels on` and `panels off` set them;
   `left` and `right` flip one side each. The choice stays between sessions.
 
+## Also in this repository: work tracker
+
+A second plugin, `work-tracker`, in `plugins/work-tracker`: a "My plan" panel (Now, Next, Done) that Claude keeps
+up to date, and a "Claude activity" panel of every command Claude runs. See `plugins/work-tracker/README.md`.
+
 ## License
 
 MIT. See `LICENSE` (Spider Terminal, by kunal202426) and `NOTICE-garden-theme` (the garden theme by cktang88,
